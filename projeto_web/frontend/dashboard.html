@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1>Sistema de Gerenciamento</h1>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="relatorios.html">Relatórios</a></li>
+                    <li><a href="#" onclick="Auth.logout()">Sair</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Cadastrar Novo Item</h2>
+            <form id="itemForm">
+                <div class="form-group">
+                    <label for="nome">Nome do Item:</label>
+                    <input type="text" id="nome" name="nome" required>
+                </div>
+                <div class="form-group">
+                    <label for="descricao">Descrição:</label>
+                    <textarea id="descricao" name="descricao" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="categoria">Categoria:</label>
+                    <select id="categoria" name="categoria" required>
+                        <option value="">Selecione...</option>
+                        <option value="Eletrônicos">Eletrônicos</option>
+                        <option value="Livros">Livros</option>
+                        <option value="Roupas">Roupas</option>
+                        <option value="Casa">Casa</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="preco">Preço:</label>
+                    <input type="number" id="preco" name="preco" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="quantidade">Quantidade:</label>
+                    <input type="number" id="quantidade" name="quantidade" min="0" value="1">
+                </div>
+                <button type="submit" class="btn btn-success">Cadastrar Item</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        redirectIfNotLogged();
+
+        const user = Auth.getCurrentUser();
+        
+        document.getElementById('itemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const itemData = {
+                nome: formData.get('nome'),
+                descricao: formData.get('descricao'),
+                categoria: formData.get('categoria'),
+                preco: parseFloat(formData.get('preco')) || 0,
+                quantidade: parseInt(formData.get('quantidade')) || 1,
+                usuario_id: user.id
+            };
+            
+            const result = await Items.create(itemData);
+            
+            if (result.success) {
+                showAlert('Item cadastrado com sucesso!');
+                e.target.reset();
+            } else {
+                showAlert(result.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

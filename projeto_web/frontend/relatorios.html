@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios - Sistema</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <nav class="nav">
+                <h1>Sistema de Gerenciamento</h1>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="relatorios.html">Relatórios</a></li>
+                    <li><a href="#" onclick="Auth.logout()">Sair</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Relatório de Itens</h2>
+            <div id="loading">Carregando itens...</div>
+            <table class="table hidden" id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Categoria</th>
+                        <th>Preço</th>
+                        <th>Quantidade</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                </tbody>
+            </table>
+            <div id="noItems" class="hidden">
+                <p>Nenhum item cadastrado.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        redirectIfNotLogged();
+
+        async function loadItems() {
+            const result = await Items.getAll();
+            
+            document.getElementById('loading').classList.add('hidden');
+            
+            if (result.success && result.items.length > 0) {
+                const table = document.getElementById('itemsTable');
+                const tbody = document.getElementById('itemsTableBody');
+                
+                tbody.innerHTML = '';
+                
+                result.items.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.id}</td>
+                        <td>${item.nome}</td>
+                        <td>${item.categoria}</td>
+                        <td>R$ ${parseFloat(item.preco).toFixed(2)}</td>
+                        <td>${item.quantidade}</td>
+                        <td>${new Date(item.created_at).toLocaleDateString()}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                table.classList.remove('hidden');
+            } else {
+                document.getElementById('noItems').classList.remove('hidden');
+            }
+        }
+
+        loadItems();
+    </script>
+</body>
+</html>
